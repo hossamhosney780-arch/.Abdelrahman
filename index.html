@@ -25,6 +25,19 @@ a.btn.hot{background:#FFEBC8}
 .qr-box img{width:130px;height:130px}
 .qr-box p{font-size:13px;margin-top:5px}
 .footer{color:#FFC9C9;font-size:13px;margin-top:10px;line-height:1.8}
+.app-icon{
+  width:60%;
+  height:60%;
+  object-fit:contain;
+  display:block;
+  margin:auto;
+}
+/* لو مفيش دايرة والصورة اتحطت جنب النص */
+a > img.app-icon{
+  width:34px;
+  height:34px;
+  margin-inline-end:12px;
+}
 </style>
 </head>
 <body>
@@ -92,6 +105,57 @@ function shareSite(){
     alert('تم نسخ لينك موقعك! ابعته لصحابك');
   }
 }
+document.addEventListener("DOMContentLoaded", () => {
+  const icon = (name, color) =>
+    `https://cdn.simpleicons.org/${name}/${color}`;
+
+  // الكلمة اللي بتدور عليها : الصورة
+  const icons = [
+    { match: "wa.me",          img: icon("whatsapp", "25D366") },
+    { match: "t.me",           img: icon("telegram", "26A5E4") },
+    { match: "mailto:",        img: icon("gmail", "EA4335") },
+    { match: "facebook.com",   img: icon("facebook", "1877F2") },
+    { match: "tiktok.com",     img: icon("tiktok", "FFFFFF") },
+    { match: "instagram.com",  img: icon("instagram", "E4405F") },
+    { match: "google.com/maps",img: icon("googlemaps", "4285F4") },
+    { match: "tel:",           img: "https://api.iconify.design/mdi:phone.svg?color=%23ffffff" },
+    { match: "qrco.de",        img: "https://api.iconify.design/mdi:web.svg?color=%23ffffff" },
+  ];
+
+  document.querySelectorAll("a").forEach(a => {
+    const href = (a.getAttribute("href") || "").trim();
+    const found = icons.find(i => href.includes(i.match));
+    if (!found || a.querySelector(".app-icon")) return;
+
+    const img = document.createElement("img");
+    img.src = found.img;
+    img.className = "app-icon";
+    img.alt = "";
+
+    // لو في الدايرة الفاضية بتاعة اللينك، حط الصورة جواها
+    const circle = [...a.children].find(
+      el => el.children.length === 0 && el.textContent.trim() === ""
+    );
+    if (circle) {
+      circle.appendChild(img);
+    } else {
+      a.prepend(img);
+    }
+  });
+
+  // زرار Save My Number (من غير href)
+  document.querySelectorAll("*").forEach(el => {
+    if (el.children.length < 4 && /Save My Number/.test(el.textContent) && !el.querySelector(".app-icon")) {
+      const circle = [...el.children].find(c => c.children.length === 0 && c.textContent.trim() === "");
+      if (circle) {
+        const img = document.createElement("img");
+        img.src = "https://api.iconify.design/mdi:account-plus.svg?color=%23ffffff";
+        img.className = "app-icon";
+        circle.appendChild(img);
+      }
+    }
+  });
+});
 </script>
 
 </body>
